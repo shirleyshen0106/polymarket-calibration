@@ -47,58 +47,56 @@ horizons (only 4,597 have a quote a full 30 days out, because the price-history 
 itself is about 30 days), so the rows are different samples. Compare reliability within
 a horizon, not Brier across horizons.
 
-## Is it tradable? No, and that is the more useful result
+## Is it tradable? Not established: it depends on a spread I have not measured
+
+**Corrected 2 December 2026.** Until then this section said the strategy loses money. That was a bug in
+`backtest.py`, described in the correction below.
 
 A reliability finding is a statement about frequencies. It is not a statement about money, and
 `analyse.py` says so itself in limitation 4: the quotes above are mids, not executable prices.
-`backtest.py` closes that gap and the answer is negative.
+`backtest.py` asks what the pattern would have earned at an assumed cost.
 
-The test estimates each band's bias **only on markets that have already resolved** and trades the
-ones resolving later, refitting as it walks forward. It charges a half-spread on entry because the
-quote is a mid, keeps **one position per mutually exclusive event** (the legs of a "who will win X"
-market are one bet, not many), and resamples whole events for the confidence interval.
+The test estimates each band's bias on markets that resolved earlier and trades the ones resolving
+later, refitting as it walks forward. It buys Yes in bands that resolve Yes more often than quoted and
+No in bands that resolve Yes less often. It charges a half-spread on entry because the quote is a mid,
+keeps **one position per mutually exclusive event** (the legs of a "who will win X" market are one bet,
+not many), and resamples whole events for the confidence interval.
 
-At the best-powered horizon, seven days, on the data to 4 October (34,589 markets, commit `dd32e53`),
-across **3,620 independent events**:
+At the best-powered horizon, seven days, on all nine harvests, across **6,833 independent events**:
 
-| | PnL per unit staked | 95% event-clustered bootstrap |
-|---|---:|---|
-| **Strategy** | **−0.0274** | **−0.0437 to −0.0111** |
-| always-No | +0.1065 | |
-| always-Yes | +0.0181 | |
-| no-edge control (pay the mid) | −0.0189 | |
+| Assumed half-spread | PnL per contract | 95% event-clustered bootstrap |
+|---:|---:|---|
+| 0.01 | +0.0307 | +0.0193 to +0.0411 |
+| 0.02 | +0.0207 | +0.0093 to +0.0311 |
+| 0.03 | +0.0107 | −0.0007 to +0.0211 |
+| 0.04 | +0.0007 | −0.0107 to +0.0111 |
 
-The interval excludes zero, so this is not merely inconclusive: the strategy loses money. And the
-band attribution shows why. Buying Yes in the underpriced bands does make money (+0.056 per unit in
-the 15 to 35 band). Selling the overpriced bands destroys it: **−0.483 per unit in the 65 to 85
-band and −0.760 in the 85 to 95 band**. The overpriced half of the headline finding *reverses out of
-sample*.
+Both halves of the headline pattern contribute. At a half-spread of 0.01, buying Yes in the 15 to 35 band
+makes +0.031 per contract, and buying No makes +0.054 in the 65 to 85 band and +0.062 in the 85 to 95 band.
+Always-Yes and always-No each lose about 0.01 on the same bets.
 
-More data has made this worse, not better. The same seven-day test on all six harvests, to 19 October,
-loses **−0.0380 per unit over 5,879 events (bootstrap −0.0511 to −0.0257)**. The rest of this section
-quotes the 4 October run, which is the one recorded in `results_backtest.txt`.
+**This is not evidence of a tradable edge**, for five reasons:
 
-Two traps this exposes, both worth more than the result itself:
+1. **The spread is assumed, not measured.** The result disappears at a half-spread of about four cents, and
+   I have no order-book data for these markets. That one number decides the question.
+2. **The quote may not be a price anyone could trade at.** Noisy or stale mids produce the same pattern, and
+   then the profit exists only against the recorded quote.
+3. **The training window is too generous.** It ends when the traded market resolves, not when it was quoted, so
+   a seven-day trade can use up to seven days of resolutions that were not yet known. Leaving a seven-day gap
+   lowers the result, so the figures above are optimistic. Building that gap in is the next change.
+4. **One leg per event is chosen by final volume**, which is only known afterwards.
+5. **It is under three months of data from one venue**, with no model of depth.
 
-1. **Multi-leg events manufacture fake profit.** Run the thirty-day horizon without
-   `--one-per-event` and the strategy shows +11.22 units, which looks like a win until you see that
-   always-No makes +89.06 on the same bets. The apparent edge was just "most legs of an event lose".
-2. **A calibration anomaly is not an edge.** The mispricing is real as a frequency statement and
-   worthless as a signal, because it sits in the bands where the payoff is most asymmetric and it is
-   not stable out of sample.
-
-Reproduce with the commands below. They read the current `observations_complete.csv`, so they return
-the six-harvest figures rather than the 4 October ones:
+Reproduce with the commands below. They read the current `observations_complete.csv`.
 
 ```
 python3 backtest.py --horizon 168 --one-per-event
-python3 backtest.py --horizon 720 --one-per-event --half-spread 0.02
-python3 backtest.py --horizon 720                       # shows the multi-leg artifact
+python3 backtest.py --horizon 168 --one-per-event --half-spread 0.04
+python3 -m pytest                                       # checks the payoff by hand
 ```
 
-`results_backtest.txt` holds the 4 October output for three configurations, all at a half-spread of 0.01:
-seven days and thirty days with one leg per event, and thirty days with all legs.
-
+`results_backtest.txt` holds the output at 25 November for half-spreads of 0.01 to 0.04, the thinner
+thirty-day horizon, and the first six harvests.
 
 Resolution is much lower than in the earlier, truncated sample. That is composition,
 not a worse market: the complete weeks are dominated by short-dated Bitcoin up/down,
@@ -528,6 +526,38 @@ than after.
 (n = 292) to *underpriced* (n = 612), which extends the one-day shape one horizon further
 out.
 
+## Correction, 2 December 2026: the backtest had the No payoff backwards
+
+The first version of `backtest.py`, published 2 November 2026, reported that the strategy loses money.
+That result is withdrawn.
+
+**What was wrong.** A No contract costs one minus the Yes price. With Yes quoted at 0.90, No costs 0.10: it
+makes 0.90 if the market resolves No and loses 0.10 if it resolves Yes. The payoff function had those two
+amounts the wrong way round, so it credited 0.10 and charged 0.90. Every Yes bet was right and every No bet
+was wrong.
+
+**What it changed.** On the same 5,879 events, the first six harvests, at seven days and a half-spread of 0.01:
+
+| | PnL per contract | 95% event-clustered bootstrap |
+|---|---:|---|
+| Published | −0.0380 | −0.0511 to −0.0257 |
+| Corrected | **+0.0199** | +0.0072 to +0.0322 |
+
+At a half-spread of 0.02 the corrected figure is +0.0099 with an interval that includes zero, and at 0.03 it is zero.
+
+**What is withdrawn with it.** Three explanations I built on the wrong number: that the overpriced half of the
+pattern reverses out of sample, that selling the overpriced bands loses 0.48 to 0.76 per contract, and that
+always-No makes a large profit on the same bets. I also called the figures PnL per unit staked. They are per contract.
+The reliability results do not use this code and are unchanged.
+
+**Why I missed it.** The output carried a warning I did not read: raising the cost made the No bets look better,
+which is impossible. I also wrote an explanation for the loss instead of checking one bet by hand, and there were
+no tests.
+
+**The fix.** The payoff is written as cost and win, in one place, and `tests/test_backtest.py` checks all four
+cases by hand, that Yes and No at the same price cancel, that a fair price earns nothing, and that a higher
+half-spread always costs exactly that much. Those tests fail on the old version.
+
 ## Correction, 12 September 2026: the sample was not the venue
 
 The 7 September version of this study fixed one truncation and missed a second, larger
@@ -757,13 +787,14 @@ re-run rather than merged. With the offset cap
 handled, a 30-day window is more than 30,000 markets and several hours of history requests;
 a 7-day window is about 8,600 markets and a little over an hour.
 
-No dependencies beyond the standard library, except matplotlib for the figure.
+No dependencies beyond the standard library, except matplotlib for the figure and pytest for the tests.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `backtest.py`, `results_backtest.txt` | Walk-forward tradability test net of half-spread, and its 4 October output |
+| `backtest.py`, `results_backtest.txt` | Walk-forward backtest at assumed half-spreads, and its output (corrected 2 December) |
+| `tests/test_backtest.py` | Tests for the backtest: payoff by hand, costs, trade direction, no use of later rows |
 | `harvest.py` | Pulls resolved markets and their price paths; splits the window to get under Gamma's offset cap, and documents both truncation failures |
 | `analyse.py` | Reliability bands with Wilson intervals, Brier score with Murphy decomposition, both sample-size rules |
 | `observations_complete.csv`, `markets_complete.csv` | The complete sample (headline) |

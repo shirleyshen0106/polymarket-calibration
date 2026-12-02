@@ -13,10 +13,9 @@ This script answers the money question. It is written to be able to return "no".
 METHOD, and why each choice was made
 ------------------------------------
 * WALK-FORWARD, ordered by resolution date. The per-band bias is estimated on markets
-  that had already resolved, and traded on markets that resolve later. Nothing is ever
-  traded on the data that produced its own signal. This is the same discipline as the
-  clustered holdout in the thesis work: the point of the split is to make the result
-  able to fail.
+  that resolved earlier, and traded on markets that resolve later (see limitation 6 for
+  where this is too generous). Nothing is ever traded on the data that produced its own
+  signal. The point of the split is to make the result able to fail.
 * ONE HORIZON AT A TIME. observations_complete.csv holds one row per (market, horizon),
   so a single market appears up to four times. Pooling horizons would bet on the same
   resolution four times and inflate every statistic. --horizon picks one.
@@ -29,9 +28,8 @@ METHOD, and why each choice was made
   the single most important parameter here. --fee-on-winnings charges a share of the
   profit on winning positions.
 * BENCHMARKS, because a positive PnL means nothing on its own. Always-Yes and Always-No
-  are reported on the same bets, and a no-edge control buys at the mid with no signal:
-  its expected PnL is zero before costs and negative after, which is the number the
-  strategy has to beat.
+  are reported on the same bets, and the strategy's own bets are repeated at the mid, with
+  no costs, so the effect of the half-spread is visible on its own.
 * CLUSTERED BOOTSTRAP for the interval. Resampling individual bets would pretend the
   legs of an event are independent. Events are resampled whole.
 
@@ -43,10 +41,16 @@ KNOWN LIMITATIONS, stated because they bound the conclusion
    not missing at random.
 3. Fills are assumed at mid plus half-spread for the full stake. Depth is not modelled.
    On a thin market the real fill is worse, so the costed result here is still optimistic.
-4. No position sizing and no compounding. Every bet is one unit of stake, which makes
-   per-bet statistics interpretable and deliberately says nothing about bankroll growth.
+4. No position sizing and no compounding. Every bet is one contract, which makes per-bet
+   statistics interpretable and deliberately says nothing about bankroll growth. PnL is
+   per contract, not per unit of money staked: a contract costs between 0 and 1.
 5. Sharpe here is a per-bet ratio over a sequence ordered by resolution date, not an
    annualised figure. Do not compare it to an annualised Sharpe.
+6. The training window ends when the traded market resolves, not when it was quoted. At
+   the seven-day horizon a trade can therefore use up to seven days of resolutions that
+   were not yet known when its price was quoted. A gap of one horizon would remove this.
+7. --one-per-event keeps the leg with the highest final volume, which is only known after
+   the event.
 """
 import argparse, csv, math, random, sys
 from collections import defaultdict
@@ -97,12 +101,14 @@ def one_per_event(rows):
 
 
 def pnl(side, p_exec, y, fee):
-    """One unit of stake. Buy Yes at p_exec pays 1 on y==1. Buy No at 1-p_exec pays 1 on y==0."""
-    if side == "YES":
-        gross = (1.0 - p_exec) if y == 1 else -p_exec
-    else:
-        q = 1.0 - p_exec
-        gross = q if y == 0 else -(1.0 - q)
+    """Profit on one contract that pays 1 if it wins and 0 if it loses.
+
+    p_exec is always the price of YES at which the trade is done. A YES contract
+    costs p_exec. A NO contract costs 1 - p_exec.
+    """
+    cost = p_exec if side == "YES" else 1.0 - p_exec
+    won = (y == 1) if side == "YES" else (y == 0)
+    gross = (1.0 - cost) if won else -cost
     if gross > 0 and fee > 0:
         gross *= (1.0 - fee)
     return gross
@@ -178,8 +184,8 @@ def benchmarks(bets, half_spread, fee):
             pe = min(1.0, b["p"] + half_spread) if side == "YES" else max(0.0, b["p"] - half_spread)
             tot += pnl(side, pe, b["y"], fee)
         out[name] = tot
-    # no-edge control: take the strategy's own side but pay the mid, no signal value
-    out["no-edge (mid, no signal)"] = sum(pnl(b["side"], b["p"], b["y"], fee) for b in bets)
+    # the strategy's own bets with no costs: what the half-spread takes away
+    out["same bets at the mid, no costs"] = sum(pnl(b["side"], b["p"], b["y"], fee) for b in bets)
     return out
 
 
@@ -253,7 +259,7 @@ def main():
 
     print("\nBENCHMARKS  on the same bets, same costs")
     for k, v in benchmarks(bets, a.half_spread, a.fee_on_winnings).items():
-        print(f"            {k:28} {v:+.2f} units  ({v/len(bets):+.4f} per bet)")
+        print(f"            {k:30} {v:+.2f} units  ({v/len(bets):+.4f} per bet)")
 
     print("\nBY BAND")
     agg = defaultdict(lambda: [0, 0.0])

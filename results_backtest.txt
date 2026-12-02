@@ -1,84 +1,264 @@
-Cost-aware walk-forward test of the Polymarket mispricing
-Run 2026-10-08T16:47Z against observations_complete.csv at origin/main dd32e53 (34,589 markets / 76,117 observations)
+Cost-aware walk-forward backtest of the Polymarket mispricing, corrected 2 December 2026
+PnL is per contract. Earlier versions of this file had the NO payoff wrong; see the README.
 
-================================================================ horizon 168h, one leg per event
-DATA        /tmp/obs_current.csv
-            horizon 168h, 6698 resolutions, one leg per event
-            resolution dates 2026-09-06 to 2026-10-04
+================================================================ nine harvests, horizon 168h, one leg per event, half-spread 0.01
+DATA        observations_complete.csv
+            horizon 168h, 21458 resolutions, one leg per event
+            resolution dates 2026-09-06 to 2026-11-25
 COSTS       half-spread 0.0100 on entry, fee on winnings 0.00%
-WALK-FWD    fit on first 2679 resolutions, refit every 250; 3620 bets placed out of 4019 testable
+WALK-FWD    fit on first 8583 resolutions, refit every 250; 6833 bets placed out of 12875 testable
 
-STRATEGY    total PnL -99.35 units over 3620 bets
-            PnL per bet -0.0274  [95% event-clustered bootstrap -0.0437, -0.0111]
-            hit rate 41.5%   per-bet Sharpe -0.055
-            max drawdown -111.32 units   turnover 3620 bets
-            distinct events 3620
+STRATEGY    total PnL +209.46 units over 6833 bets
+            PnL per bet +0.0307  [95% event-clustered bootstrap +0.0193, +0.0411]
+            hit rate 33.0%   per-bet Sharpe 0.067
+            max drawdown -23.64 units   turnover 6833 bets
+            distinct events 6833
 
 BENCHMARKS  on the same bets, same costs
-            always-YES                   +65.49 units  (+0.0181 per bet)
-            always-NO                    +385.37 units  (+0.1065 per bet)
-            no-edge (mid, no signal)     -68.42 units  (-0.0189 per bet)
+            always-YES                     -66.74 units  (-0.0098 per bet)
+            always-NO                      -69.84 units  (-0.0102 per bet)
+            same bets at the mid, no costs +277.79 units  (+0.0407 per bet)
 
 BY BAND
-            [0.00,0.05) YES  n=  199  PnL    -1.75  per bet -0.0088
-            [0.05,0.15) YES  n=  198  PnL    +6.96  per bet +0.0351
-            [0.15,0.35) YES  n=  594  PnL   +33.45  per bet +0.0563
-            [0.35,0.65) YES  n= 2335  PnL   +28.62  per bet +0.0123
-            [0.65,0.85) NO   n=  105  PnL   -50.72  per bet -0.4830
-            [0.85,0.95) NO   n=  153  PnL  -116.33  per bet -0.7603
-            [0.95,1.00) YES  n=   36  PnL    +0.42  per bet +0.0116
+            [0.00,0.05) YES  n=   51  PnL    -0.53  per bet -0.0105
+            [0.05,0.15) YES  n=  557  PnL   +35.41  per bet +0.0636
+            [0.15,0.35) YES  n= 2468  PnL   +75.46  per bet +0.0306
+            [0.35,0.65) YES  n= 1652  PnL   -17.92  per bet -0.0109
+            [0.65,0.85) NO   n= 1656  PnL   +89.33  per bet +0.0539
+            [0.85,0.95) NO   n=  449  PnL   +27.72  per bet +0.0617
 
-VERDICT     DOES NOT SURVIVE at these costs. The bootstrap interval excludes zero.
+VERDICT     SURVIVES at these costs. The bootstrap interval excludes zero.
             Re-run with a larger --half-spread before believing anything positive.
 
-================================================================ horizon 720h, one leg per event
-DATA        /tmp/obs_current.csv
-            horizon 720h, 588 resolutions, one leg per event
-            resolution dates 2026-09-06 to 2026-10-03
-COSTS       half-spread 0.0100 on entry, fee on winnings 0.00%
-WALK-FWD    fit on first 235 resolutions, refit every 250; 170 bets placed out of 353 testable
+================================================================ nine harvests, horizon 168h, one leg per event, half-spread 0.02
+DATA        observations_complete.csv
+            horizon 168h, 21458 resolutions, one leg per event
+            resolution dates 2026-09-06 to 2026-11-25
+COSTS       half-spread 0.0200 on entry, fee on winnings 0.00%
+WALK-FWD    fit on first 8583 resolutions, refit every 250; 6833 bets placed out of 12875 testable
 
-STRATEGY    total PnL -2.68 units over 170 bets
-            PnL per bet -0.0158  [95% event-clustered bootstrap -0.0869, +0.0547]
-            hit rate 40.6%   per-bet Sharpe -0.033
-            max drawdown -8.57 units   turnover 170 bets
-            distinct events 170
+STRATEGY    total PnL +141.13 units over 6833 bets
+            PnL per bet +0.0207  [95% event-clustered bootstrap +0.0093, +0.0311]
+            hit rate 33.0%   per-bet Sharpe 0.045
+            max drawdown -27.77 units   turnover 6833 bets
+            distinct events 6833
 
 BENCHMARKS  on the same bets, same costs
-            always-YES                   -2.80 units  (-0.0165 per bet)
-            always-NO                    +32.60 units  (+0.1918 per bet)
-            no-edge (mid, no signal)     -1.10 units  (-0.0065 per bet)
+            always-YES                     -135.07 units  (-0.0198 per bet)
+            always-NO                      -137.96 units  (-0.0202 per bet)
+            same bets at the mid, no costs +277.79 units  (+0.0407 per bet)
 
 BY BAND
-            [0.15,0.35) YES  n=   56  PnL    +1.21  per bet +0.0216
-            [0.35,0.65) YES  n=  108  PnL    -2.42  per bet -0.0224
-            [0.65,0.85) NO   n=    6  PnL    -1.46  per bet -0.2442
+            [0.00,0.05) YES  n=   51  PnL    -1.05  per bet -0.0205
+            [0.05,0.15) YES  n=  557  PnL   +29.84  per bet +0.0536
+            [0.15,0.35) YES  n= 2468  PnL   +50.78  per bet +0.0206
+            [0.35,0.65) YES  n= 1652  PnL   -34.44  per bet -0.0209
+            [0.65,0.85) NO   n= 1656  PnL   +72.77  per bet +0.0439
+            [0.85,0.95) NO   n=  449  PnL   +23.23  per bet +0.0517
+
+VERDICT     SURVIVES at these costs. The bootstrap interval excludes zero.
+            Re-run with a larger --half-spread before believing anything positive.
+
+================================================================ nine harvests, horizon 168h, one leg per event, half-spread 0.03
+DATA        observations_complete.csv
+            horizon 168h, 21458 resolutions, one leg per event
+            resolution dates 2026-09-06 to 2026-11-25
+COSTS       half-spread 0.0300 on entry, fee on winnings 0.00%
+WALK-FWD    fit on first 8583 resolutions, refit every 250; 6833 bets placed out of 12875 testable
+
+STRATEGY    total PnL +72.79 units over 6833 bets
+            PnL per bet +0.0107  [95% event-clustered bootstrap -0.0007, +0.0211]
+            hit rate 33.0%   per-bet Sharpe 0.023
+            max drawdown -35.42 units   turnover 6833 bets
+            distinct events 6833
+
+BENCHMARKS  on the same bets, same costs
+            always-YES                     -203.40 units  (-0.0298 per bet)
+            always-NO                      -205.96 units  (-0.0301 per bet)
+            same bets at the mid, no costs +277.79 units  (+0.0407 per bet)
+
+BY BAND
+            [0.00,0.05) YES  n=   51  PnL    -1.56  per bet -0.0305
+            [0.05,0.15) YES  n=  557  PnL   +24.27  per bet +0.0436
+            [0.15,0.35) YES  n= 2468  PnL   +26.10  per bet +0.0106
+            [0.35,0.65) YES  n= 1652  PnL   -50.96  per bet -0.0309
+            [0.65,0.85) NO   n= 1656  PnL   +56.21  per bet +0.0339
+            [0.85,0.95) NO   n=  449  PnL   +18.74  per bet +0.0417
 
 VERDICT     INCONCLUSIVE at these costs. The bootstrap interval includes zero.
             Re-run with a larger --half-spread before believing anything positive.
 
-================================================================ horizon 720h, all legs (shows the multi-leg artifact)
-DATA        /tmp/obs_current.csv
-            horizon 720h, 1850 resolutions, all legs
-            resolution dates 2026-09-06 to 2026-10-03
-COSTS       half-spread 0.0100 on entry, fee on winnings 0.00%
-WALK-FWD    fit on first 740 resolutions, refit every 250; 717 bets placed out of 1110 testable
+================================================================ nine harvests, horizon 168h, one leg per event, half-spread 0.04
+DATA        observations_complete.csv
+            horizon 168h, 21458 resolutions, one leg per event
+            resolution dates 2026-09-06 to 2026-11-25
+COSTS       half-spread 0.0400 on entry, fee on winnings 0.00%
+WALK-FWD    fit on first 8583 resolutions, refit every 250; 6833 bets placed out of 12875 testable
 
-STRATEGY    total PnL +11.22 units over 717 bets
-            PnL per bet +0.0157  [95% event-clustered bootstrap -0.0314, +0.0657]
-            hit rate 46.0%   per-bet Sharpe 0.031
-            max drawdown -12.98 units   turnover 717 bets
-            distinct events 240
+STRATEGY    total PnL +4.46 units over 6833 bets
+            PnL per bet +0.0007  [95% event-clustered bootstrap -0.0107, +0.0111]
+            hit rate 33.0%   per-bet Sharpe 0.001
+            max drawdown -43.17 units   turnover 6833 bets
+            distinct events 6833
 
 BENCHMARKS  on the same bets, same costs
-            always-YES                   -16.28 units  (-0.0227 per bet)
-            always-NO                    +89.06 units  (+0.1242 per bet)
-            no-edge (mid, no signal)     +7.89 units  (+0.0110 per bet)
+            always-YES                     -271.73 units  (-0.0398 per bet)
+            always-NO                      -273.86 units  (-0.0401 per bet)
+            same bets at the mid, no costs +277.79 units  (+0.0407 per bet)
 
 BY BAND
-            [0.15,0.35) YES  n=  192  PnL    +9.99  per bet +0.0520
-            [0.35,0.65) NO   n=  453  PnL   +27.52  per bet +0.0608
-            [0.65,0.85) NO   n=   72  PnL   -26.29  per bet -0.3651
+            [0.00,0.05) YES  n=   51  PnL    -2.07  per bet -0.0405
+            [0.05,0.15) YES  n=  557  PnL   +18.70  per bet +0.0336
+            [0.15,0.35) YES  n= 2468  PnL    +1.42  per bet +0.0006
+            [0.35,0.65) YES  n= 1652  PnL   -67.48  per bet -0.0409
+            [0.65,0.85) NO   n= 1656  PnL   +39.65  per bet +0.0239
+            [0.85,0.95) NO   n=  449  PnL   +14.25  per bet +0.0317
+
+VERDICT     INCONCLUSIVE at these costs. The bootstrap interval includes zero.
+            Re-run with a larger --half-spread before believing anything positive.
+
+================================================================ nine harvests, horizon 720h, one leg per event, half-spread 0.01
+DATA        observations_complete.csv
+            horizon 720h, 1716 resolutions, one leg per event
+            resolution dates 2026-09-06 to 2026-11-25
+COSTS       half-spread 0.0100 on entry, fee on winnings 0.00%
+WALK-FWD    fit on first 686 resolutions, refit every 250; 330 bets placed out of 1030 testable
+
+STRATEGY    total PnL +21.72 units over 330 bets
+            PnL per bet +0.0658  [95% event-clustered bootstrap +0.0273, +0.1054]
+            hit rate 43.6%   per-bet Sharpe 0.190
+            max drawdown -2.04 units   turnover 330 bets
+            distinct events 330
+
+BENCHMARKS  on the same bets, same costs
+            always-YES                     +18.37 units  (+0.0557 per bet)
+            always-NO                      -24.96 units  (-0.0756 per bet)
+            same bets at the mid, no costs +25.02 units  (+0.0758 per bet)
+
+BY BAND
+            [0.15,0.35) YES  n=   89  PnL   +17.40  per bet +0.1955
+            [0.65,0.85) NO   n=   58  PnL    +4.22  per bet +0.0727
+            [0.85,0.95) YES  n=   72  PnL    +3.86  per bet +0.0536
+            [0.95,1.00) NO   n=  111  PnL    -3.75  per bet -0.0338
+
+VERDICT     SURVIVES at these costs. The bootstrap interval excludes zero.
+            Re-run with a larger --half-spread before believing anything positive.
+
+================================================================ nine harvests, horizon 720h, all legs, half-spread 0.01
+DATA        observations_complete.csv
+            horizon 720h, 4597 resolutions, all legs
+            resolution dates 2026-09-06 to 2026-11-25
+COSTS       half-spread 0.0100 on entry, fee on winnings 0.00%
+WALK-FWD    fit on first 1838 resolutions, refit every 250; 1885 bets placed out of 2759 testable
+
+STRATEGY    total PnL +42.36 units over 1885 bets
+            PnL per bet +0.0225  [95% event-clustered bootstrap -0.0041, +0.0495]
+            hit rate 54.7%   per-bet Sharpe 0.050
+            max drawdown -14.96 units   turnover 1885 bets
+            distinct events 897
+
+BENCHMARKS  on the same bets, same costs
+            always-YES                     -19.50 units  (-0.0103 per bet)
+            always-NO                      -18.20 units  (-0.0097 per bet)
+            same bets at the mid, no costs +61.21 units  (+0.0325 per bet)
+
+BY BAND
+            [0.05,0.15) NO   n=   79  PnL    -2.16  per bet -0.0274
+            [0.15,0.35) YES  n=  265  PnL   +16.80  per bet +0.0634
+            [0.35,0.65) NO   n= 1147  PnL    +7.89  per bet +0.0069
+            [0.65,0.85) NO   n=  140  PnL   +12.22  per bet +0.0873
+            [0.85,0.95) YES  n=  127  PnL    +6.19  per bet +0.0488
+            [0.95,1.00) NO   n=  127  PnL    +1.43  per bet +0.0112
+
+VERDICT     INCONCLUSIVE at these costs. The bootstrap interval includes zero.
+            Re-run with a larger --half-spread before believing anything positive.
+
+================================================================ first six harvests (commit 95d766b), horizon 168h, one leg per event, half-spread 0.01
+DATA        observations_complete.csv at commit 95d766b
+            horizon 168h, 10846 resolutions, one leg per event
+            resolution dates 2026-09-06 to 2026-10-19
+COSTS       half-spread 0.0100 on entry, fee on winnings 0.00%
+WALK-FWD    fit on first 4338 resolutions, refit every 250; 5879 bets placed out of 6508 testable
+
+STRATEGY    total PnL +116.89 units over 5879 bets
+            PnL per bet +0.0199  [95% event-clustered bootstrap +0.0072, +0.0322]
+            hit rate 42.3%   per-bet Sharpe 0.042
+            max drawdown -19.60 units   turnover 5879 bets
+            distinct events 5879
+
+BENCHMARKS  on the same bets, same costs
+            always-YES                     +56.36 units  (+0.0096 per bet)
+            always-NO                      -173.47 units  (-0.0295 per bet)
+            same bets at the mid, no costs +175.58 units  (+0.0299 per bet)
+
+BY BAND
+            [0.00,0.05) YES  n=  174  PnL    -1.97  per bet -0.0113
+            [0.05,0.15) YES  n=  300  PnL   +19.70  per bet +0.0657
+            [0.15,0.35) YES  n=  948  PnL   +54.22  per bet +0.0572
+            [0.35,0.65) YES  n= 3809  PnL   +20.37  per bet +0.0053
+            [0.65,0.85) NO   n=  415  PnL   +21.54  per bet +0.0519
+            [0.85,0.95) NO   n=  197  PnL    +2.61  per bet +0.0132
+            [0.95,1.00) YES  n=   36  PnL    +0.42  per bet +0.0116
+
+VERDICT     SURVIVES at these costs. The bootstrap interval excludes zero.
+            Re-run with a larger --half-spread before believing anything positive.
+
+================================================================ first six harvests (commit 95d766b), horizon 168h, one leg per event, half-spread 0.02
+DATA        observations_complete.csv at commit 95d766b
+            horizon 168h, 10846 resolutions, one leg per event
+            resolution dates 2026-09-06 to 2026-10-19
+COSTS       half-spread 0.0200 on entry, fee on winnings 0.00%
+WALK-FWD    fit on first 4338 resolutions, refit every 250; 5879 bets placed out of 6508 testable
+
+STRATEGY    total PnL +58.28 units over 5879 bets
+            PnL per bet +0.0099  [95% event-clustered bootstrap -0.0028, +0.0222]
+            hit rate 42.1%   per-bet Sharpe 0.021
+            max drawdown -22.62 units   turnover 5879 bets
+            distinct events 5879
+
+BENCHMARKS  on the same bets, same costs
+            always-YES                     -2.25 units  (-0.0004 per bet)
+            always-NO                      -231.39 units  (-0.0394 per bet)
+            same bets at the mid, no costs +175.58 units  (+0.0299 per bet)
+
+BY BAND
+            [0.00,0.05) YES  n=  174  PnL    -3.71  per bet -0.0213
+            [0.05,0.15) YES  n=  300  PnL   +16.70  per bet +0.0557
+            [0.15,0.35) YES  n=  948  PnL   +44.74  per bet +0.0472
+            [0.35,0.65) YES  n= 3809  PnL   -17.72  per bet -0.0047
+            [0.65,0.85) NO   n=  415  PnL   +17.39  per bet +0.0419
+            [0.85,0.95) NO   n=  197  PnL    +0.64  per bet +0.0032
+            [0.95,1.00) YES  n=   36  PnL    +0.23  per bet +0.0064
+
+VERDICT     INCONCLUSIVE at these costs. The bootstrap interval includes zero.
+            Re-run with a larger --half-spread before believing anything positive.
+
+================================================================ first six harvests (commit 95d766b), horizon 168h, one leg per event, half-spread 0.03
+DATA        observations_complete.csv at commit 95d766b
+            horizon 168h, 10846 resolutions, one leg per event
+            resolution dates 2026-09-06 to 2026-10-19
+COSTS       half-spread 0.0300 on entry, fee on winnings 0.00%
+WALK-FWD    fit on first 4338 resolutions, refit every 250; 5879 bets placed out of 6508 testable
+
+STRATEGY    total PnL -0.27 units over 5879 bets
+            PnL per bet -0.0000  [95% event-clustered bootstrap -0.0127, +0.0123]
+            hit rate 42.0%   per-bet Sharpe -0.000
+            max drawdown -41.87 units   turnover 5879 bets
+            distinct events 5879
+
+BENCHMARKS  on the same bets, same costs
+            always-YES                     -60.80 units  (-0.0103 per bet)
+            always-NO                      -289.04 units  (-0.0492 per bet)
+            same bets at the mid, no costs +175.58 units  (+0.0299 per bet)
+
+BY BAND
+            [0.00,0.05) YES  n=  174  PnL    -5.45  per bet -0.0313
+            [0.05,0.15) YES  n=  300  PnL   +13.70  per bet +0.0457
+            [0.15,0.35) YES  n=  948  PnL   +35.26  per bet +0.0372
+            [0.35,0.65) YES  n= 3809  PnL   -55.81  per bet -0.0147
+            [0.65,0.85) NO   n=  415  PnL   +13.24  per bet +0.0319
+            [0.85,0.95) NO   n=  197  PnL    -1.33  per bet -0.0068
+            [0.95,1.00) YES  n=   36  PnL    +0.12  per bet +0.0033
 
 VERDICT     INCONCLUSIVE at these costs. The bootstrap interval includes zero.
             Re-run with a larger --half-spread before believing anything positive.
